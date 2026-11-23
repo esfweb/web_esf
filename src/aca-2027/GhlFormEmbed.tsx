@@ -96,29 +96,29 @@ export const GhlFormEmbed: React.FC<GhlFormEmbedProps> = ({ lang }) => {
   return (
     <div
       id="ghl-form-container"
-      className="relative w-full rounded-3xl bg-white border border-brand-purple/20 shadow-[0_20px_50px_rgba(140,73,177,0.08)] overflow-hidden transition-all duration-300"
+      className="relative w-full rounded-2xl sm:rounded-3xl bg-white border border-brand-purple/20 shadow-[0_16px_44px_rgba(140,73,177,0.08)] overflow-hidden transition-all duration-200"
     >
       {/* Top Banner inside Card */}
-      <div className="bg-gradient-to-r from-brand-purple/10 via-brand-purple-light to-accent/10 px-6 py-4 border-b border-brand-purple/15 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="inline-block w-2.5 h-2.5 rounded-full bg-accent animate-pulse" />
-          <span className="text-xs font-bold uppercase tracking-wider text-brand-purple">
+      <div className="bg-gradient-to-r from-brand-purple/10 via-brand-purple-light to-accent/10 px-4 sm:px-6 py-3 border-b border-brand-purple/15 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <ShieldCheck className="w-4 h-4 text-brand-purple shrink-0" aria-hidden="true" />
+          <span className="text-xs font-bold uppercase tracking-wider text-brand-purple truncate">
             {lang === 'es' ? 'Completa el formulario' : 'Complete the Form'}
           </span>
         </div>
-        <div className="flex items-center gap-1.5 text-xs text-brand-slate font-medium">
-          <Lock className="w-3.5 h-3.5 text-brand-purple" />
+        <div className="flex items-center gap-1.5 text-xs text-brand-slate font-medium shrink-0">
+          <Lock className="w-3.5 h-3.5 text-brand-purple" aria-hidden="true" />
           <span>{lang === 'es' ? 'Conexión Segura' : 'Secure Connection'}</span>
         </div>
       </div>
 
       {/* Form Content Area */}
-      <div className="p-4 sm:p-6 md:p-8 min-h-[820px] sm:min-h-[869px] relative flex flex-col justify-start">
+      <div className="p-2.5 sm:p-5 md:p-6 min-h-[920px] sm:min-h-[869px] relative flex flex-col justify-start">
         {/* Loading Skeleton */}
         {!iframeLoaded && (
-          <div className="absolute inset-x-4 top-8 bottom-8 flex flex-col items-center justify-center bg-white/90 z-10 transition-opacity duration-300">
-            <div className="w-12 h-12 rounded-2xl bg-brand-purple-light flex items-center justify-center text-brand-purple mb-4 animate-spin">
-              <Loader2 className="w-6 h-6" />
+          <div className="absolute inset-x-3 top-6 bottom-6 flex flex-col items-center justify-center bg-white/95 z-10 transition-opacity duration-200">
+            <div className="w-11 h-11 rounded-2xl bg-brand-purple-light flex items-center justify-center text-brand-purple mb-3 animate-spin">
+              <Loader2 className="w-5 h-5" />
             </div>
             <p className="text-sm font-semibold text-brand-navy">
               {lang === 'es'
@@ -134,7 +134,7 @@ export const GhlFormEmbed: React.FC<GhlFormEmbedProps> = ({ lang }) => {
         )}
 
         {/* Single active official GHL iframe */}
-        <div className="w-full h-full min-h-[820px] sm:min-h-[869px] overflow-visible">
+        <div className="w-full h-full min-h-[920px] sm:min-h-[869px] overflow-visible">
           <iframe
             key={currentConfig.id}
             src={iframeSrc}
@@ -148,29 +148,23 @@ export const GhlFormEmbed: React.FC<GhlFormEmbedProps> = ({ lang }) => {
             data-form-id={currentConfig.id}
             title={currentConfig.title}
             onLoad={handleIframeLoad}
-            style={{
-              width: '100%',
-              minHeight: '869px',
-              border: 'none',
-              borderRadius: '12px',
-              display: 'block',
-            }}
+            className="w-full min-h-[920px] sm:min-h-[869px] border-0 rounded-xl block"
             scrolling="no"
           />
         </div>
       </div>
 
       {/* Card Micro-Footer with Trust Guarantees */}
-      <div className="bg-[#FAFBFD] px-6 py-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-[11px] text-brand-slate">
+      <div className="bg-[#FAFBFD] px-4 sm:px-6 py-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-brand-slate">
         <div className="flex items-center gap-1.5">
-          <ShieldCheck className="w-3.5 h-3.5 text-accent" />
+          <ShieldCheck className="w-3.5 h-3.5 text-accent shrink-0" aria-hidden="true" />
           <span>
             {lang === 'es'
               ? 'Atención directa con Mary Rivera, Licensed Insurance Advisor'
               : 'Direct consultation with Mary Rivera, Licensed Insurance Advisor'}
           </span>
         </div>
-        <div className="text-slate-400">
+        <div className="text-slate-500">
           {lang === 'es'
             ? 'Sin costo de asesoría · Sin compromiso'
             : 'Zero advisory fee · No obligation'}
