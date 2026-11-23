@@ -147,15 +147,22 @@ export const AcaLandingPage: React.FC = () => {
       trackAcaFormExpandInteraction(lang);
       if (typeof window !== 'undefined') {
         const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        window.setTimeout(() => {
-          const panel = document.getElementById('ghl-form-panel');
-          if (panel) {
-            panel.scrollIntoView({
-              behavior: prefersReduced ? 'auto' : 'smooth',
-              block: 'start',
-            });
-          }
-        }, 90);
+        window.requestAnimationFrame(() => {
+          window.setTimeout(() => {
+            const panel = formPanelRef.current;
+            if (panel) {
+              const headerOffset = 64;
+              const targetTop = Math.max(
+                0,
+                panel.getBoundingClientRect().top + window.scrollY - headerOffset
+              );
+              window.scrollTo({
+                top: targetTop,
+                behavior: prefersReduced ? 'auto' : 'smooth',
+              });
+            }
+          }, 40);
+        });
       }
     }
   };
@@ -214,7 +221,7 @@ export const AcaLandingPage: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FAFBFD] text-[#0D1B2E] flex flex-col font-sans overflow-x-hidden selection:bg-[#8C49B1]/20 selection:text-[#8C49B1]">
+    <div className="min-h-screen bg-[#FAFBFD] text-[#0D1B2E] flex flex-col font-sans overflow-x-clip selection:bg-[#8C49B1]/20 selection:text-[#8C49B1]">
       {/* 1. COMPACT HEADER (3-zone clean structure, mobile-first height) */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
@@ -283,7 +290,7 @@ export const AcaLandingPage: React.FC = () => {
       <main className="flex-1">
         <section className="relative pt-3 pb-10 sm:pt-6 md:pt-8 lg:pt-10 md:pb-14 bg-hero-pattern">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-10 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[auto_1fr] gap-4 sm:gap-6 lg:gap-x-10 lg:gap-y-4 items-start">
               {/* HERO INTRO (Always 1st on Mobile & Top-Left on Desktop) */}
               <div className="lg:col-span-7 lg:col-start-1 lg:row-start-1 flex flex-col justify-center">
                 <p className="text-[11px] sm:text-xs font-bold tracking-[0.12em] uppercase text-[#8C49B1] mb-1.5 sm:mb-2">
@@ -382,7 +389,7 @@ export const AcaLandingPage: React.FC = () => {
               </div>
 
               {/* LEFT COLUMN LOWER CONTENT (3rd on Mobile after buttons/form; Row 2 Left on Desktop) */}
-              <div className="lg:col-span-7 lg:col-start-1 lg:row-start-2 flex flex-col gap-5 pt-2 lg:pt-0">
+              <div className="lg:col-span-7 lg:col-start-1 lg:row-start-2 flex flex-col gap-4 sm:gap-5 pt-1 lg:pt-0">
                 {/* DESKTOP/TABLET (>= 768px): Compact Direct Booking Block (not repeated elsewhere in left column or on mobile) */}
                 <div className="hidden md:flex items-center justify-between gap-4 px-5 py-4 rounded-2xl bg-white border border-[#8C49B1]/15 shadow-xs">
                   <div className="min-w-0">
@@ -644,7 +651,7 @@ export const AcaLandingPage: React.FC = () => {
       </footer>
 
       {/* Discrete Floating WhatsApp Action */}
-      <WhatsAppFloatingButton lang={lang} />
+      <WhatsAppFloatingButton lang={lang} isFormOpenOnMobile={isMobileFormOpen} />
 
       {/* Existing Cookie Consent Management Banner & Preferences Modal */}
       <CookieConsentBanner lang={lang} />
