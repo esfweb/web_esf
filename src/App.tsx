@@ -40,6 +40,10 @@ import { trackSpaPageView, initMetaPixelIfConsented } from "./utils/metaPixel";
 import { initMetricool } from "./utils/metricool";
 import { CookieConsentBanner } from "./components/CookieConsentBanner";
 import { openCookiePreferences } from "./utils/cookieConsent";
+import {
+  useAcaEnrollmentPhase,
+  getAcaEnrollmentCopy,
+} from "./utils/acaEnrollmentDates";
 
 // Count-up stats helper component with intersection detection
 interface AnimatedStatProps {
@@ -255,6 +259,9 @@ export default function App() {
     initMetaPixelIfConsented();
     initMetricool();
   }, []);
+
+  const acaEnrollmentPhase = useAcaEnrollmentPhase();
+  const acaEnrollmentCopy = getAcaEnrollmentCopy(acaEnrollmentPhase, lang);
 
   // Track deduplicated PageView on SPA view transitions (Why IUL, Privacy Policy, Terms)
   const isFirstRender = useRef(true);
@@ -780,14 +787,16 @@ export default function App() {
               </p>
 
               {/* Insignia estacional ACA 2027 */}
-              <div className="pt-1 flex justify-center lg:justify-start">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-purple/20 border border-purple-400/30 backdrop-blur-sm text-white shadow-sm">
-                  <Calendar className="w-3.5 h-3.5 text-purple-300 flex-shrink-0" />
-                  <span className="text-[11px] sm:text-xs font-semibold text-white/95 tracking-wide">
-                    {t.hero.seasonalBadge}
-                  </span>
+              {acaEnrollmentCopy && (
+                <div className="pt-1 flex justify-center lg:justify-start">
+                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-purple/20 border border-purple-400/30 backdrop-blur-sm text-white shadow-sm">
+                    <Calendar className="w-3.5 h-3.5 text-purple-300 flex-shrink-0" />
+                    <span className="text-[11px] sm:text-xs font-semibold text-white/95 tracking-wide">
+                      {acaEnrollmentCopy.homeBadge}
+                    </span>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
             
             <p className="text-base md:text-lg text-white/95 font-normal leading-relaxed max-w-2xl mx-auto lg:mx-0 anim-3 tracking-wide">
@@ -825,15 +834,17 @@ export default function App() {
               </div>
 
               {/* Seasonal CTA Button: ACA 2027 */}
-              <div className="flex justify-center lg:justify-start anim-4 pt-1">
-                <a
-                  href={`/aca-2027/?lang=${lang}`}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-brand-purple hover:bg-brand-purple-hover text-white font-semibold py-3.5 px-7 rounded-lg text-sm sm:text-base transition-all transform hover:scale-[1.02] active:scale-95 duration-300 text-center shadow-lg shadow-brand-purple/25 border border-purple-300/25 font-sans group cursor-pointer"
-                >
-                  <Shield className="w-4 h-4 text-white/95 group-hover:scale-110 transition-transform flex-shrink-0" />
-                  <span>{t.hero.seasonalCta}</span>
-                </a>
-              </div>
+              {acaEnrollmentCopy && (
+                <div className="flex justify-center lg:justify-start anim-4 pt-1">
+                  <a
+                    href={`/aca-2027/?lang=${lang}`}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-brand-purple hover:bg-brand-purple-hover text-white font-semibold py-3.5 px-7 rounded-lg text-sm sm:text-base transition-all transform hover:scale-[1.02] active:scale-95 duration-300 text-center shadow-lg shadow-brand-purple/25 border border-purple-300/25 font-sans group cursor-pointer"
+                  >
+                    <Shield className="w-4 h-4 text-white/95 group-hover:scale-110 transition-transform flex-shrink-0" />
+                    <span>{t.hero.seasonalCta}</span>
+                  </a>
+                </div>
+              )}
 
               <p className="text-[11px] text-white/60 text-center lg:text-left pl-2 font-semibold">
                 {lang === "en" 

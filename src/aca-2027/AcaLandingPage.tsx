@@ -19,6 +19,10 @@ import {
   trackAcaFormExpandInteraction,
   trackAcaCalendarClickInteraction,
 } from '../utils/acaInteractionTracking';
+import {
+  useAcaEnrollmentPhase,
+  getAcaEnrollmentCopy,
+} from '../utils/acaEnrollmentDates';
 
 const BOOKING_URL = 'https://eversafefinancial.com/book';
 const LOGO_URL =
@@ -172,6 +176,8 @@ export const AcaLandingPage: React.FC = () => {
   };
 
   const isEs = lang === 'es';
+  const enrollmentPhase = useAcaEnrollmentPhase();
+  const enrollmentCopy = getAcaEnrollmentCopy(enrollmentPhase, lang);
 
   const briefBenefits = isEs
     ? [
@@ -317,15 +323,13 @@ export const AcaLandingPage: React.FC = () => {
                     : 'Explore your coverage options and potential savings. Free guidance.'}
                 </p>
 
-                {/* Short Date Notice (Specifically for Jan 1 coverage start) */}
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#8C49B1]/[0.06] border border-[#8C49B1]/15 text-xs font-medium text-[#0D1B2E] w-fit max-w-full">
-                  <CalendarClock className="w-3.5 h-3.5 text-[#8C49B1] shrink-0" aria-hidden="true" />
-                  <span>
-                    {isEs
-                      ? '¿Buscas cobertura desde enero? Fecha clave: 15 de diciembre.'
-                      : 'Looking for January coverage? Key date: December 15.'}
-                  </span>
-                </div>
+                {/* Short Date Notice (America/New_York phased schedule; hidden after Feb 1, 2027 5:00 a.m. ET) */}
+                {enrollmentCopy && (
+                  <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#8C49B1]/[0.06] border border-[#8C49B1]/15 text-xs font-medium text-[#0D1B2E] w-fit max-w-full">
+                    <CalendarClock className="w-3.5 h-3.5 text-[#8C49B1] shrink-0" aria-hidden="true" />
+                    <span>{enrollmentCopy.heroNotice}</span>
+                  </div>
+                )}
               </div>
 
               {/* RIGHT CONTACT COLUMN / MOBILE FIRST-SCREEN ACTIONS + COLLAPSIBLE GHL FORM */}
@@ -434,36 +438,46 @@ export const AcaLandingPage: React.FC = () => {
                   </ul>
                 </div>
 
-                {/* ESSENTIAL ACA DATES (Low visual prominence, distinguishes Jan 1 key date from general Open Enrollment) */}
-                <div className="rounded-2xl bg-white/80 border border-slate-200/70 px-4 py-3.5 sm:px-5">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 text-xs">
-                    <div>
-                      <p className="font-bold text-[#8C49B1]">
-                        {isEs ? 'Inscripción Abierta 2027' : '2027 Open Enrollment'}
-                      </p>
-                      <p className="font-semibold text-[#0D1B2E] mt-0.5 tabular-nums">
-                        {isEs
-                          ? '1 nov. 2026 – 15 ene. 2027'
-                          : 'Nov 1, 2026 – Jan 15, 2027'}
-                      </p>
-                      <p className="text-slate-600 mt-0.5 leading-normal">
-                        {isEs
-                          ? 'Periodo general para inscribirte, renovar o cambiar de plan.'
-                          : 'General window to enroll, renew, or change your plan.'}
-                      </p>
-                    </div>
-                    <div className="pt-2.5 sm:pt-0 sm:pl-5">
-                      <p className="font-bold text-[#8C49B1]">
-                        {isEs ? 'Cobertura desde enero' : 'January 1 Coverage Start'}
-                      </p>
-                      <p className="text-slate-600 mt-0.5 leading-normal">
-                        {isEs
-                          ? 'Fecha clave: 15 de diciembre de 2026 para iniciar cobertura el 1 de enero de 2027 (sujeto a completar inscripción y primer pago).'
-                          : 'Key date: December 15, 2026 for coverage starting January 1, 2027 (subject to completed enrollment and first payment).'}
-                      </p>
-                    </div>
+                {/* ESSENTIAL ACA DATES (America/New_York phased schedule; hidden after Feb 1, 2027 5:00 a.m. ET) */}
+                {enrollmentCopy && (
+                  <div className="rounded-2xl bg-white/80 border border-slate-200/70 px-4 py-3.5 sm:px-5">
+                    {enrollmentCopy.deadlineTitle && enrollmentCopy.deadlineDesc ? (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 text-xs">
+                        <div>
+                          <p className="font-bold text-[#8C49B1]">
+                            {enrollmentCopy.openEnrollmentTitle}
+                          </p>
+                          <p className="font-semibold text-[#0D1B2E] mt-0.5 tabular-nums">
+                            {enrollmentCopy.openEnrollmentDates}
+                          </p>
+                          <p className="text-slate-600 mt-0.5 leading-normal">
+                            {enrollmentCopy.openEnrollmentDesc}
+                          </p>
+                        </div>
+                        <div className="pt-2.5 sm:pt-0 sm:pl-5">
+                          <p className="font-bold text-[#8C49B1]">
+                            {enrollmentCopy.deadlineTitle}
+                          </p>
+                          <p className="text-slate-600 mt-0.5 leading-normal">
+                            {enrollmentCopy.deadlineDesc}
+                          </p>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="text-xs">
+                        <p className="font-bold text-[#8C49B1]">
+                          {enrollmentCopy.openEnrollmentTitle}
+                        </p>
+                        <p className="font-semibold text-[#0D1B2E] mt-0.5 tabular-nums">
+                          {enrollmentCopy.openEnrollmentDates}
+                        </p>
+                        <p className="text-slate-600 mt-0.5 leading-normal">
+                          {enrollmentCopy.openEnrollmentDesc}
+                        </p>
+                      </div>
+                    )}
                   </div>
-                </div>
+                )}
 
                 {/* LICENSED ADVISOR AUTHORITY BLOCK (Subtle, private agency positioning, no decorative pulsing dots) */}
                 <div className="rounded-2xl bg-white/80 border border-slate-200/70 p-4 sm:px-5 flex items-center gap-4">
